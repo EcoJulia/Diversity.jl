@@ -7,7 +7,6 @@ using LinearAlgebra
 using Diversity
 using Diversity.API
 using EcoBase
-using Missings
 
 # An assemblage from outside our hierarchy whose *types* nonetheless carry similarity - the shape
 # EcoSISTEM's Ecosystem has. Its places are an EcoBase `AbstractPlaces`, which cannot also be an
