@@ -38,6 +38,19 @@
         },
         {
             "type": "Person",
+            "givenName": "Michael",
+            "familyName": "Borregaard",
+            "id": "https://orcid.org/0000-0002-8146-8435",
+            "affiliation": [
+                {
+                    "type": "Organization",
+                    "name": "University of Copenhagen",
+                    "identifier": "https://ror.org/035b05819"
+                }
+            ]
+        },
+        {
+            "type": "Person",
             "givenName": "Isaac Peetoom",
             "familyName": "Heida"
         }

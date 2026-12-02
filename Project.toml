@@ -2,7 +2,7 @@ name = "Diversity"
 uuid = "d3d5718d-52de-57ab-b67a-eca7fd6175a4"
 license = "BSD-2-Clause"
 version = "0.6.6"
-authors = ["Richard Reeve <richard.reeve@glasgow.ac.uk>", "Claire Harris", "Sonia Mitchell", "Isaac Peetoom Heida"]
+authors = ["Richard Reeve <richard.reeve@glasgow.ac.uk>", "Claire Harris", "Sonia Mitchell", "Michael Borregaard", "Isaac Peetoom Heida"]
 
 [deps]
 Compat = "34da2185-b29b-5c13-b0c7-acf172513d20"
@@ -101,6 +101,12 @@ publications = ["10.48550/arXiv.1404.6520"]
 
         [[rsmd.author_details.affiliation]]
         ror = "03jwrz939"
+    [[rsmd.author_details]]
+    name = "Michael Borregaard"
+    orcid = "0000-0002-8146-8435"
+
+        [[rsmd.author_details.affiliation]]
+        ror = "035b05819"
     [[rsmd.author_details]]
     name = "Isaac Peetoom Heida"
     familyName = "Peetoom Heida"
