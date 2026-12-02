@@ -60,7 +60,7 @@
     "dateModified": "2026-12-02",
     "datePublished": "2018-08-16",
     "description": "Julia package for measuring diversity",
-    "downloadUrl": "https://github.com/EcoJulia/Diversity.jl/archive/refs/tags/v0.6.7.tar.gz",
+    "downloadUrl": "https://github.com/EcoJulia/Diversity.jl/archive/refs/tags/v0.6.8.tar.gz",
     "identifier": "10.5281/zenodo.597610",
     "keywords": [
         "EcoJulia",
@@ -80,7 +80,7 @@
         "macOS"
     ],
     "programmingLanguage": "julia",
-    "version": "v0.6.7",
+    "version": "v0.6.8",
     "codemeta:contIntegration": {
         "id": "https://github.com/EcoJulia/Diversity.jl/actions/workflows/testing.yaml"
     },
