@@ -38,16 +38,29 @@
         },
         {
             "type": "Person",
+            "givenName": "Michael",
+            "familyName": "Borregaard",
+            "id": "https://orcid.org/0000-0002-8146-8435",
+            "affiliation": [
+                {
+                    "type": "Organization",
+                    "name": "University of Copenhagen",
+                    "identifier": "https://ror.org/035b05819"
+                }
+            ]
+        },
+        {
+            "type": "Person",
             "givenName": "Isaac Peetoom",
             "familyName": "Heida"
         }
     ],
     "codeRepository": "https://github.com/EcoJulia/Diversity.jl",
     "dateCreated": "2014-08-31",
-    "dateModified": "2026-11-09",
+    "dateModified": "2026-12-02",
     "datePublished": "2018-08-16",
     "description": "Julia package for measuring diversity",
-    "downloadUrl": "https://github.com/EcoJulia/Diversity.jl/archive/refs/tags/v0.6.6.tar.gz",
+    "downloadUrl": "https://github.com/EcoJulia/Diversity.jl/archive/refs/tags/v0.6.7.tar.gz",
     "identifier": "10.5281/zenodo.597610",
     "keywords": [
         "EcoJulia",
@@ -67,7 +80,7 @@
         "macOS"
     ],
     "programmingLanguage": "julia",
-    "version": "v0.6.6",
+    "version": "v0.6.7",
     "codemeta:contIntegration": {
         "id": "https://github.com/EcoJulia/Diversity.jl/actions/workflows/testing.yaml"
     },
