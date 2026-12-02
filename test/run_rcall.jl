@@ -36,6 +36,52 @@ function _checkcolumns(jmd, rmd)
     return nothing
 end
 
+# Check PhyloDistances over `tree` against rdiversity's phy2dist() and dist2sim(), for each
+# `(transform, k, normalise)` in `conversions`: first the similarity, then every measure at both
+# levels for the abundances `pops` and the orders `qs`. rdiversity pairs abundance rows with the
+# similarity by position, so its distances are put in this package's type order first.
+function _comparephylodistances(tree, pops, qs, conversions)
+    @rput tree
+    @testset "$transform, k = $k, normalise = $normalise" for (transform,
+                                                              k,
+                                                              normalise) in conversions
+        pd = PhyloDistances(tree; transform, k, normalise)
+        jnames = gettypenames(pd)
+        rtransform = string(transform)
+        @rput jnames rtransform k normalise
+        r_sim = R"""
+        d <- phy2dist(tree)
+        d@distance <- d@distance[jnames, jnames]
+        dist2sim(d, rtransform, k = k, normalise = normalise)
+        """
+        @test calcsimilarity(pd, 1.0) ≈ rcopy(rcall(:slot, r_sim, "similarity"))
+
+        meta = Metacommunity(pops, pd)
+        diversities = Dict(:raw_alpha => α(meta),
+                           :norm_alpha => ᾱ(meta),
+                           :raw_beta => β(meta),
+                           :norm_beta => β̄(meta),
+                           :raw_rho => ρ(meta),
+                           :norm_rho => ρ̄(meta),
+                           :raw_gamma => Γ(meta))
+        @rput pops
+        r_meta = R"""
+        rownames(pops) <- jnames
+        metacommunity(pops, $r_sim)
+        """
+        for (r_func, juliadiv) in diversities
+            r_div = rcall(r_func, r_meta)
+            # Check the metacommunity diversity
+            @test metadiv(juliadiv, qs)[!, :diversity] ≈
+                  rcopy(rcall(:metadiv, r_div, qs)[:diversity])
+            # and subcommunity diversity
+            @test subdiv(juliadiv, qs)[!, :diversity] ≈
+                  rcopy(rcall(:subdiv, r_div, qs)[:diversity])
+        end
+    end
+    return nothing
+end
+
 # Create a temporary directory to work in
 libdir = mktempdir()
 
@@ -428,11 +474,14 @@ if !skipR
 
     # PhyloDistances against rdiversity's phy2dist() + dist2sim(): the species
     # are the types, with a similarity from the patristic distances along the
-    # tree. rdiversity pairs abundance rows with the similarity by position, so
-    # its distances are put in this package's type order before conversion.
+    # tree.
     @testset "RCall - testing PhyloDistances with boydorr/rdiversity" begin
-        conversions = [(:linear, 1, true), (:exponential, 1, true),
-            (:linear, 0.1, false), (:exponential, 0.5, false)]
+        # With k = 2, every pair more than half the largest distance apart has
+        # a similarity of 0. The farthest pair always is, so every tree tests
+        # the clamp in the linear transform.
+        conversions = [(:linear, 1, true), (:linear, 2, true),
+            (:exponential, 1, true), (:linear, 0.1, false),
+            (:exponential, 0.5, false)]
         @testset "Random phylogeny $i" for i in 1:10
             types = rand(2:(i * 5))
             tree = rand(isodd(i) ? Nonultrametric(types) : Ultrametric(types))
@@ -443,45 +492,23 @@ if !skipR
             end
             pops ./= sum(pops)
             qs = sort([rand(7) * 10..., 0, 1, Inf])
-            @rput tree
-            @testset "$transform, k = $k, normalise = $normalise" for (transform,
-                                                                      k,
-                                                                      normalise) in conversions
-                pd = PhyloDistances(tree; transform, k, normalise)
-                jnames = gettypenames(pd)
-                rtransform = string(transform)
-                @rput jnames rtransform k normalise
-                r_sim = R"""
-                d <- phy2dist(tree)
-                d@distance <- d@distance[jnames, jnames]
-                dist2sim(d, rtransform, k = k, normalise = normalise)
-                """
-                @test calcsimilarity(pd, 1.0) ≈
-                      rcopy(rcall(:slot, r_sim, "similarity"))
+            _comparephylodistances(tree, pops, qs, conversions)
+        end
 
-                meta = Metacommunity(pops, pd)
-                diversities = Dict(:raw_alpha => α(meta),
-                                   :norm_alpha => ᾱ(meta),
-                                   :raw_beta => β(meta),
-                                   :norm_beta => β̄(meta),
-                                   :raw_rho => ρ(meta),
-                                   :norm_rho => ρ̄(meta),
-                                   :raw_gamma => Γ(meta))
-                @rput pops
-                r_meta = R"""
-                rownames(pops) <- jnames
-                metacommunity(pops, $r_sim)
-                """
-                for (r_func, juliadiv) in diversities
-                    r_div = rcall(r_func, r_meta)
-                    # Check the metacommunity diversity
-                    @test metadiv(juliadiv, qs)[!, :diversity] ≈
-                          rcopy(rcall(:metadiv, r_div, qs)[:diversity])
-                    # and subcommunity diversity
-                    @test subdiv(juliadiv, qs)[!, :diversity] ≈
-                          rcopy(rcall(:subdiv, r_div, qs)[:diversity])
-                end
-            end
+        # The random trees are all binary, so these add shapes they never take.
+        # A tree whose distances are all 0 is not compared here, because
+        # rdiversity's dist2sim() then divides 0 by 0. ext_DiversityPhyloExt.jl
+        # checks that case instead.
+        shapes = ["a root with three children" => "(A:1,B:2,(C:1,D:1.5):0.5);",
+            "a star" => "(A:1,B:2,C:3,D:4,E:5);",
+            "a root with one child" => "(((A:1,B:2):1,C:0.5):1);",
+            "two species 0 apart" => "((A:0,B:0):1,C:1);"]
+        @testset "$shape" for (shape, newick) in shapes
+            tree = parsenewick(newick)
+            pops = rand(nleaves(tree), 3)
+            pops ./= sum(pops)
+            _comparephylodistances(tree, pops, [0, 0.5, 1, 2, 5, Inf],
+                                   conversions)
         end
     end
 

@@ -208,6 +208,20 @@ end
                                         normalise = false),
                          1.0) ≈ max.(1 .- 0.5 .* d, 0)
 
+    # Species 0 apart are as similar as a species is to itself. That holds
+    # even when every distance is 0 and there is nothing to normalise by, and
+    # then every community has a diversity of 1.
+    together = RootedTree(["Dog", "Wolf"])
+    w = createnode!(together)
+    createbranch!(together, w, "Dog", 0.0)
+    createbranch!(together, w, "Wolf", 0.0)
+    for transform in (:linear, :exponential), normalise in (true, false)
+        same = PhyloDistances(together; transform, normalise)
+        @test calcsimilarity(same, 1.0) == ones(2, 2)
+        @test meta_gamma(Metacommunity([0.3, 0.7], same),
+                         [0, 1, 2, Inf]).diversity ≈ ones(4)
+    end
+
     # Species are the types, so diversity is that of GeneralTypes with Z
     Z = calcsimilarity(named, 1.0)
     abund = [0.25 0.05; 0.15 0.05; 0.1 0.4]
