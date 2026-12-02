@@ -42,9 +42,9 @@ installed with `add`. For example on Julia v1.10:
 (@v1.13) pkg> add Diversity
     Resolving package versions...
     Updating `~/.julia/environments/v1.13/Project.toml`
-  [d3d5718d] + Diversity v0.6.5
+  [d3d5718d] + Diversity v0.6.8
     Updating `~/.julia/environments/v1.13/Manifest.toml`
-  [d3d5718d] + Diversity v0.6.5
+  [d3d5718d] + Diversity v0.6.8
   
 (@v1.13) pkg>
 ```
@@ -291,4 +291,4 @@ The online documentation for the latest dev (unreleased) branch is
 [phylo-url]: https://github.com/EcoJulia/Phylo.jl
 
 [zenodo-badge]: https://zenodo.org/badge/23515345.svg
-[zenodo-url]: https://zenodo.org/badge/latestdoi/23515345
+[zenodo-url]: https://doi.org/10.5281/zenodo.597610
